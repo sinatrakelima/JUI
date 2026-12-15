@@ -19,6 +19,7 @@ a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto}
 button,input,select{font:inherit;font-size:16px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 18px;min-height:48px;font-weight:700;font-size:17px;cursor:pointer;text-decoration:none}
 .btn.gold{background:linear-gradient(180deg,#f0d68a,#c99a3e);color:#1a1406}
 .btn.line{background:var(--card);color:var(--ink);border:2px solid var(--line)}
@@ -130,7 +131,7 @@ nav .links a[target]::after{content:" ↗";color:#d9ad55;font-size:12px}
 <section class="howto band" id="cara"><div class="wrap">
   <h2>Cara memakai, cukup 3 langkah</h2>
   <div class="hs"><b>1</b><h3>Cari bacaan</h3><p>Ketik judul di kotak pencarian, atau tekan salah satu topik di bawah.</p></div>
-  <div class="hs"><b>2</b><h3>Tekan “Lihat isi”</h3><p>Muncul ringkasan bacaan. Tekan “Dengarkan” bila ingin ringkasan dibacakan.</p></div>
+  <div class="hs"><b>2</b><h3>Tekan “Lihat isi”</h3><p>Muncul ringkasan singkat tentang isi bacaan, beserta tombol untuk membukanya.</p></div>
   <div class="hs"><b>3</b><h3>Tekan “Buka”</h3><p>Buku atau video terbuka. Di HP, cubit layar dengan dua jari untuk memperbesar tulisan.</p></div>
 </div></section>
 
@@ -297,7 +298,7 @@ dialog::backdrop{background:rgba(5,15,9,.65)}
     <div id="dS"></div>
     <div class="acts">
       <a class="btn gold" id="dO" target="_blank" rel="noopener"></a>
-      <button class="btn line" type="button" id="dL">Dengarkan ringkasan</button>
+      <button class="btn line" type="button" id="dL" hidden>Dengarkan ringkasan</button>
       <a class="btn line" id="dW" target="_blank" rel="noopener">Kirim ke WhatsApp</a>
     </div>
     <div class="note" id="dN"></div>
@@ -467,10 +468,14 @@ document.addEventListener("click",e=>{const b=e.target.closest(".see");if(b)open
 $("#dX").addEventListener("click",()=>dlg.close());
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener("close",stopTalk);
+/* tombol Dengarkan hanya muncul bila perangkat punya suara bahasa Indonesia */
+let idVoice=null;
+const findVoice=()=>{try{idVoice=speechSynthesis.getVoices().find(v=>/^id([-_]|$)/i.test(v.lang))||null}catch(e){idVoice=null}$("#dL").hidden=!idVoice};
+try{findVoice();speechSynthesis.addEventListener("voiceschanged",findVoice)}catch(e){}
 $("#dL").addEventListener("click",()=>{
  try{if(speechSynthesis.speaking){stopTalk();return}
   const u=new SpeechSynthesisUtterance(`${cur.t}. Oleh ${cur.a}${cur.y?", tahun "+cur.y:""}. ${$("#dS").textContent}`);u.lang="id-ID";u.rate=.9;
-  const v=speechSynthesis.getVoices().find(v=>/^id/i.test(v.lang));if(v)u.voice=v;
+  if(!idVoice)return;u.voice=idVoice;
   u.onend=()=>$("#dL").textContent="Dengarkan ringkasan";speechSynthesis.speak(u);$("#dL").textContent="■  Berhenti membacakan"}
  catch(e){$("#dN").textContent="Perangkat ini belum mendukung fitur dibacakan."}});
 
